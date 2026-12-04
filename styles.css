@@ -1,0 +1,137 @@
+:root {
+  --paper: #e8edef;
+  --sheet: #f6f8f8;
+  --ink: #14222e;
+  --ink-2: #4a5964;
+  --rule: #c5d0d5;
+  --liquid: #1f5a8a;
+  --mixture: #6a4c93;
+  --vapor: #c24a2a;
+  --critical: #a8822e;
+  --focus: #1f5a8a;
+  --r: 6px;
+  font-family: "Archivo", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; line-height: 1.45; }
+h1, h2 { font-stretch: 85%; letter-spacing: -0.01em; }
+a { color: var(--liquid); }
+
+.top {
+  display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: end; justify-content: space-between;
+  padding: 1.6rem clamp(1rem, 4vw, 3rem) 1.2rem;
+  border-bottom: 2px solid var(--ink);
+}
+.brand h1 { font-size: clamp(1.9rem, 4.2vw, 3rem); font-weight: 800; line-height: 1; margin: 0 0 0.35rem; }
+.brand p { margin: 0; color: var(--ink-2); }
+
+.units { border: 0; padding: 0; margin: 0; display: flex; gap: 0.6rem; }
+.seg { display: inline-flex; border: 1.5px solid var(--ink); border-radius: var(--r); overflow: hidden; }
+.seg label { position: relative; }
+.seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.seg span { display: block; padding: 0.35rem 0.75rem; font-weight: 600; }
+.seg label + label span { border-left: 1.5px solid var(--ink); }
+.seg input:checked + span { background: var(--ink); color: var(--sheet); }
+.seg input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: -3px; }
+
+main {
+  display: grid; gap: 1.5rem;
+  grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+  grid-template-areas: "calc chart" "gen gen";
+  padding: 1.5rem clamp(1rem, 4vw, 3rem) 2rem;
+  max-width: 1400px; margin: 0 auto;
+}
+.calc { grid-area: calc; }
+.chart { grid-area: chart; }
+.gen { grid-area: gen; }
+section h2 { font-size: 1.2rem; margin: 0 0 0.8rem; }
+
+.field { display: grid; gap: 0.25rem; }
+.field > span { font-size: 0.9rem; color: var(--ink-2); }
+.field b { font-weight: 500; color: var(--ink-2); opacity: 0.8; }
+input, select, button { font: inherit; color: inherit; }
+input, select {
+  width: 100%; padding: 0.5rem 0.6rem; background: var(--sheet);
+  border: 1.5px solid var(--rule); border-radius: var(--r);
+}
+input:focus-visible, select:focus-visible, button:focus-visible, .table-wrap:focus-visible {
+  outline: 3px solid var(--focus); outline-offset: 2px;
+}
+input[aria-invalid="true"] { border-color: var(--vapor); }
+
+#calc-form { display: grid; gap: 0.9rem; }
+.inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+.inputs .field[hidden] { display: none; }
+
+button {
+  padding: 0.55rem 1rem; border-radius: var(--r); border: 1.5px solid var(--ink);
+  background: transparent; font-weight: 600; cursor: pointer;
+}
+button.primary { background: var(--ink); color: var(--sheet); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+.error { margin: 0; color: var(--vapor); font-weight: 600; }
+
+/* Result: the phase colour runs down the left edge */
+.result { margin-top: 1.2rem; }
+.state { background: var(--sheet); border-left: 6px solid var(--phase, var(--ink)); border-radius: 0 var(--r) var(--r) 0; padding: 0.9rem 1rem; }
+.state h3 { margin: 0 0 0.2rem; font-size: 1.15rem; color: var(--phase); }
+.state .sub { margin: 0 0 0.7rem; color: var(--ink-2); font-size: 0.9rem; }
+.props { width: 100%; border-collapse: collapse; }
+.props th, .props td { padding: 0.3rem 0.4rem; border-bottom: 1px solid var(--rule); }
+.props th { text-align: left; font-weight: 500; color: var(--ink-2); }
+.props td { text-align: right; }
+.props thead th { color: var(--ink); font-weight: 700; text-align: right; }
+.props thead th:first-child { text-align: left; }
+.props.sat { font-size: 0.88rem; }
+.props.sat th[scope=row] small { display: block; font-size: 0.8em; opacity: 0.8; }
+.props .unit { color: var(--ink-2); font-size: 0.85em; text-align: left; padding-left: 0.2rem; }
+.phase-liquid { --phase: var(--liquid); }
+.phase-vapor { --phase: var(--vapor); }
+.phase-mixture, .phase-sat { --phase: var(--mixture); }
+.phase-supercritical { --phase: var(--critical); }
+.share { margin-top: 0.7rem; font-size: 0.9rem; }
+
+.chart figure { margin: 0; background: var(--sheet); border: 1.5px solid var(--rule); border-radius: var(--r); padding: 0.5rem; }
+#ts { width: 100%; height: auto; display: block; touch-action: none; }
+figcaption { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; padding: 0.5rem 0.4rem 0.2rem; font-size: 0.85rem; color: var(--ink-2); }
+.key::before { content: ""; display: inline-block; width: 0.9em; height: 0.9em; border-radius: 50%; margin-right: 0.35em; vertical-align: -0.1em; background: var(--c); }
+.key-liquid { --c: var(--liquid); }
+.key-mixture { --c: var(--mixture); }
+.key-vapor { --c: var(--vapor); }
+.key-critical { --c: var(--critical); }
+.key-isobar::before { border-radius: 0; height: 2px; vertical-align: 0.25em; background: var(--ink-2); }
+
+.gen-form { display: grid; grid-template-columns: 2fr repeat(4, 1fr) auto; gap: 0.9rem; align-items: end; }
+.gen-form .field[hidden] { display: none; }
+.gen-actions { display: flex; gap: 0.6rem; }
+.gen-actions button { white-space: nowrap; }
+.gen-form .error { grid-column: 1 / -1; }
+.table-wrap { margin-top: 1rem; overflow: auto; max-height: 34rem; background: var(--sheet); border: 1.5px solid var(--rule); border-radius: var(--r); }
+.table-wrap:empty { display: none; }
+.steam { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+.steam th, .steam td { padding: 0.35rem 0.6rem; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--rule); }
+.steam thead th { position: sticky; top: 0; background: var(--ink); color: var(--sheet); font-weight: 600; }
+.steam tbody tr:nth-child(5n) td { border-bottom-color: var(--ink-2); }
+.steam td.bad { color: var(--vapor); text-align: left; }
+.steam td.ph-liquid { color: var(--liquid); }
+.steam td.ph-vapor { color: var(--vapor); }
+.steam td.ph-supercritical { color: var(--critical); }
+
+.foot { padding: 1.2rem clamp(1rem, 4vw, 3rem) 2rem; border-top: 1px solid var(--rule); color: var(--ink-2); font-size: 0.9rem; }
+.foot p { margin: 0.2rem 0; max-width: 75ch; }
+
+@media (max-width: 900px) {
+  main { grid-template-columns: 1fr; grid-template-areas: "calc" "chart" "gen"; }
+  .gen-form { grid-template-columns: 1fr 1fr; }
+  .gen-form .wide, .gen-actions { grid-column: 1 / -1; }
+}
+@media (max-width: 420px) {
+  .inputs { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
