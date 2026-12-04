@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tablas de vapor de agua · IAPWS-IF97</title>
+  <meta name="description" content="Propiedades del agua y del vapor según IAPWS-IF97: saturación, mezcla, líquido comprimido, vapor sobrecalentado y supercrítico, con diagrama T–s y tablas exportables.">
+  <meta name="theme-color" content="#e8edef">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="src/main.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <h1>Tablas de vapor de agua</h1>
+      <p>Propiedades termodinámicas según la formulación industrial IAPWS-IF97</p>
+    </div>
+    <fieldset class="units" aria-label="Unidades">
+      <div class="seg" role="radiogroup" aria-label="Temperatura">
+        <label><input type="radio" name="tu" value="C" checked><span>°C</span></label>
+        <label><input type="radio" name="tu" value="K"><span>K</span></label>
+      </div>
+      <div class="seg" role="radiogroup" aria-label="Presión">
+        <label><input type="radio" name="pu" value="kPa" checked><span>kPa</span></label>
+        <label><input type="radio" name="pu" value="MPa"><span>MPa</span></label>
+        <label><input type="radio" name="pu" value="bar"><span>bar</span></label>
+      </div>
+    </fieldset>
+  </header>
+
+  <main>
+    <section class="calc" aria-labelledby="calc-title">
+      <h2 id="calc-title">Calcular un estado</h2>
+      <form id="calc-form" novalidate>
+        <label class="field">
+          <span>Conozco</span>
+          <select id="mode" name="mode">
+            <option value="satT">La temperatura de saturación</option>
+            <option value="satP">La presión de saturación</option>
+            <option value="pT" selected>La presión y la temperatura</option>
+            <option value="px">La presión y el título (mezcla)</option>
+            <option value="Tx">La temperatura y el título (mezcla)</option>
+            <option value="ph">La presión y la entalpía</option>
+            <option value="ps">La presión y la entropía</option>
+          </select>
+        </label>
+        <div class="inputs">
+          <label class="field" data-for="p"><span>Presión <b data-unit="p">kPa</b></span><input id="in-p" name="p" inputmode="decimal" autocomplete="off" value="1000"></label>
+          <label class="field" data-for="T"><span>Temperatura <b data-unit="T">°C</b></span><input id="in-T" name="T" inputmode="decimal" autocomplete="off" value="300"></label>
+          <label class="field" data-for="x"><span>Título x <b>0 a 1</b></span><input id="in-x" name="x" inputmode="decimal" autocomplete="off" value="0,9"></label>
+          <label class="field" data-for="h"><span>Entalpía <b>kJ/kg</b></span><input id="in-h" name="h" inputmode="decimal" autocomplete="off" value="2800"></label>
+          <label class="field" data-for="s"><span>Entropía <b>kJ/(kg·K)</b></span><input id="in-s" name="s" inputmode="decimal" autocomplete="off" value="6,5"></label>
+        </div>
+        <button type="submit" class="primary">Calcular</button>
+        <p class="error" id="calc-error" role="alert" hidden></p>
+      </form>
+
+      <div id="result" class="result" aria-live="polite"></div>
+    </section>
+
+    <section class="chart" aria-labelledby="chart-title">
+      <h2 id="chart-title">Diagrama temperatura–entropía</h2>
+      <figure>
+        <canvas id="ts" width="720" height="560" role="img" aria-label="Diagrama T–s con la campana de saturación y el estado calculado"></canvas>
+        <figcaption>
+          <span class="key key-liquid">Líquido</span>
+          <span class="key key-mixture">Mezcla</span>
+          <span class="key key-vapor">Vapor</span>
+          <span class="key key-critical">Punto crítico</span>
+          <span class="key key-isobar">Isobara del estado</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="gen" aria-labelledby="gen-title">
+      <h2 id="gen-title">Generar una tabla</h2>
+      <form id="gen-form" class="gen-form" novalidate>
+        <label class="field wide">
+          <span>Tabla</span>
+          <select id="gen-kind" name="kind">
+            <option value="satT">Agua saturada por temperatura</option>
+            <option value="satP">Agua saturada por presión</option>
+            <option value="isobar">A presión constante: líquido comprimido y vapor sobrecalentado</option>
+          </select>
+        </label>
+        <label class="field" data-gen="p"><span>Presión <b data-unit="p">kPa</b></span><input name="p" inputmode="decimal" value="1000"></label>
+        <label class="field"><span>Desde <b data-unit="range">°C</b></span><input name="from" inputmode="decimal" value="10"></label>
+        <label class="field"><span>Hasta <b data-unit="range">°C</b></span><input name="to" inputmode="decimal" value="370"></label>
+        <label class="field"><span>Paso <b data-unit="range">°C</b></span><input name="step" inputmode="decimal" value="10"></label>
+        <div class="gen-actions">
+          <button type="submit" class="primary">Generar tabla</button>
+          <button type="button" id="csv" disabled>Descargar CSV</button>
+        </div>
+        <p class="error" id="gen-error" role="alert" hidden></p>
+      </form>
+      <div class="table-wrap" id="gen-out" tabindex="0" aria-label="Tabla generada"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Cálculo con IAPWS-IF97 (revisión de 2007): regiones 1 a 5, validado con los valores de verificación oficiales. Rango: 0 °C a 800 °C hasta 100 MPa, y hasta 2000 °C a 50 MPa.</p>
+    <p><a href="https://github.com/DARKATOV/steam-tables">Código en GitHub</a> · Hecho por <a href="https://atoperez.dev">Ato Pérez</a></p>
+  </footer>
+</body>
+</html>
